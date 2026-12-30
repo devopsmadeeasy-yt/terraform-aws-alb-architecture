@@ -1,0 +1,1 @@
+Terraform 1.17.3 and AWS provider 6.75.0; isolated temporary HOME; initialize without backend, validate and run three mocked plans. No real ALB, certificate, TLS or traffic. Live verification only in separately authorized dev account.

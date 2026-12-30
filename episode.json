@@ -1,0 +1,826 @@
+{
+  "series": "AWS",
+  "episode": 13,
+  "title": "Application Load Balancers",
+  "platform": "youtube",
+  "width": 1920,
+  "height": 1080,
+  "scenes": [
+    {
+      "duration": 3,
+      "type": "intro"
+    },
+    {
+      "type": "hook",
+      "duration": 13,
+      "headline": "One entry point, two applications",
+      "narration": "Understand every major part of an ALB. Build a private HTTPS entry point that sends API requests to API targets and everything else to web targets.",
+      "filename": "",
+      "language": "",
+      "code": "",
+      "chapter": "Objective",
+      "notes": "",
+      "footer": "",
+      "concept": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "label": "Client",
+            "detail": "One application hostname"
+          },
+          {
+            "label": "ALB",
+            "detail": "Routes HTTPS requests"
+          },
+          {
+            "label": "Web and API",
+            "detail": "Separate target groups"
+          }
+        ],
+        "links": [
+          "connect",
+          "route"
+        ]
+      }
+    },
+    {
+      "type": "explanation",
+      "duration": 15,
+      "headline": "What an ALB actually does",
+      "narration": "An ALB works at Layer 7: it understands HTTP requests and distributes traffic to backend applications. A Network Load Balancer also exists for transport-layer traffic; this lesson focuses only on ALB.",
+      "filename": "",
+      "language": "",
+      "code": "",
+      "chapter": "ALB fundamentals",
+      "notes": "",
+      "footer": "",
+      "concept": {
+        "kind": "compare",
+        "nodes": [
+          {
+            "label": "Direct access",
+            "detail": "Client tracks backends"
+          },
+          {
+            "label": "ALB",
+            "detail": "Stable application entry point"
+          }
+        ],
+        "links": []
+      }
+    },
+    {
+      "type": "explanation",
+      "duration": 15,
+      "headline": "Follow a request through the ALB",
+      "narration": "The listener accepts the connection. A matching listener rule selects a target group. That group contains registered targets, and the ALB selects a target to receive the request.",
+      "filename": "",
+      "language": "",
+      "code": "",
+      "chapter": "ALB architecture",
+      "notes": "",
+      "footer": "",
+      "concept": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "label": "Listener",
+            "detail": "Protocol and port"
+          },
+          {
+            "label": "Rule",
+            "detail": "Conditions and actions"
+          },
+          {
+            "label": "Target group",
+            "detail": "Registered backends"
+          }
+        ],
+        "links": [
+          "evaluate",
+          "forward"
+        ]
+      }
+    },
+    {
+      "type": "explanation",
+      "duration": 14,
+      "headline": "Internal or internet-facing",
+      "narration": "An internet-facing ALB has public-facing nodes. Internal ALB nodes have private addresses, so clients need network reachability. Both schemes can forward to private targets.",
+      "filename": "",
+      "language": "",
+      "code": "",
+      "chapter": "Deployment schemes",
+      "notes": "",
+      "footer": "",
+      "concept": {
+        "kind": "compare",
+        "nodes": [
+          {
+            "label": "Internet-facing",
+            "detail": "Public-facing ALB entry"
+          },
+          {
+            "label": "Internal",
+            "detail": "Reachable private clients"
+          }
+        ],
+        "links": []
+      }
+    },
+    {
+      "type": "explanation",
+      "duration": 14,
+      "headline": "Availability across three AZs",
+      "narration": "Place the ALB in one subnet per enabled AZ. Use appropriately sized subnets, reachable targets and routing. Our example uses three zones to match the VPC series.",
+      "filename": "",
+      "language": "",
+      "code": "",
+      "chapter": "Networking",
+      "notes": "",
+      "footer": "",
+      "concept": {
+        "kind": "compare",
+        "nodes": [
+          {
+            "label": "AZ A",
+            "detail": "ALB subnet + targets"
+          },
+          {
+            "label": "AZ B",
+            "detail": "ALB subnet + targets"
+          },
+          {
+            "label": "AZ C",
+            "detail": "ALB subnet + targets"
+          }
+        ],
+        "links": []
+      }
+    },
+    {
+      "type": "explanation",
+      "duration": 15,
+      "headline": "Security group boundaries",
+      "narration": "The front end accepts HTTPS 443 from approved clients. The ALB sends HTTP 80 to targets. Target security groups allow that traffic only from the ALB security group.",
+      "filename": "",
+      "language": "",
+      "code": "",
+      "chapter": "Networking",
+      "notes": "",
+      "footer": "",
+      "concept": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "label": "Client CIDR",
+            "detail": "Approved access"
+          },
+          {
+            "label": "ALB SG",
+            "detail": "443 in; 80 to targets"
+          },
+          {
+            "label": "Target SG",
+            "detail": "80 only from ALB SG"
+          }
+        ],
+        "links": [
+          "allow",
+          "forward"
+        ]
+      }
+    },
+    {
+      "type": "explanation",
+      "duration": 15,
+      "headline": "A listener is a protocol and port",
+      "narration": "HTTP 80 and HTTPS 443 are typical. An HTTPS listener uses a certificate and security policy. An HTTP listener may redirect to HTTPS rather than forward.",
+      "filename": "",
+      "language": "",
+      "code": "",
+      "chapter": "Listeners",
+      "notes": "",
+      "footer": "",
+      "concept": {
+        "kind": "compare",
+        "nodes": [
+          {
+            "label": "HTTP listener",
+            "detail": "Port 80; redirect option"
+          },
+          {
+            "label": "HTTPS listener",
+            "detail": "Port 443; TLS termination"
+          }
+        ],
+        "links": []
+      }
+    },
+    {
+      "type": "explanation",
+      "duration": 14,
+      "headline": "TLS termination and backend transport",
+      "narration": "The client verifies the server certificate and negotiates TLS with the ALB. The ALB forwards requests over HTTP or independently configured HTTPS. ACM is covered in EP15.",
+      "filename": "",
+      "language": "",
+      "code": "",
+      "chapter": "Listeners",
+      "notes": "",
+      "footer": "",
+      "concept": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "label": "Client",
+            "detail": "Trusted HTTPS"
+          },
+          {
+            "label": "ALB",
+            "detail": "TLS termination"
+          },
+          {
+            "label": "Target",
+            "detail": "HTTP or HTTPS"
+          }
+        ],
+        "links": [
+          "encrypted",
+          "forward"
+        ]
+      }
+    },
+    {
+      "type": "explanation",
+      "duration": 13,
+      "headline": "Rules are conditions and actions",
+      "narration": "Evaluate non-default rules by ascending numerical priority. Match hostnames, paths or other conditions. If no rule matches, execute the listener's default action.",
+      "filename": "",
+      "language": "",
+      "code": "",
+      "chapter": "Listener rules",
+      "notes": "",
+      "footer": "",
+      "concept": {
+        "kind": "compare",
+        "nodes": [
+          {
+            "label": "Priority 10",
+            "detail": "Match /api/*"
+          },
+          {
+            "label": "Default action",
+            "detail": "If no other rule matches"
+          }
+        ],
+        "links": []
+      }
+    },
+    {
+      "type": "explanation",
+      "duration": 15,
+      "headline": "Path routing and host routing",
+      "narration": "Path rules can split /api/* from web traffic on one hostname. Host rules can route api.example.com and app.example.com independently. The lab uses path routing.",
+      "filename": "",
+      "language": "",
+      "code": "",
+      "chapter": "Listener rules",
+      "notes": "",
+      "footer": "",
+      "concept": {
+        "kind": "compare",
+        "nodes": [
+          {
+            "label": "Path",
+            "detail": "/api/* → API group"
+          },
+          {
+            "label": "Host",
+            "detail": "api.example.com → API group"
+          }
+        ],
+        "links": []
+      }
+    },
+    {
+      "type": "explanation",
+      "duration": 13,
+      "headline": "Two groups, two backend applications",
+      "narration": "A target group defines backend protocol and port, its registered targets, and its health-check settings. One listener can forward to multiple distinct groups through different rules.",
+      "filename": "",
+      "language": "",
+      "code": "",
+      "chapter": "Target groups",
+      "notes": "Both groups receive traffic from the HTTPS listener.",
+      "footer": "",
+      "concept": {
+        "kind": "compare",
+        "nodes": [
+          {
+            "label": "Web group",
+            "detail": "Default traffic → web:80"
+          },
+          {
+            "label": "API group",
+            "detail": "/api/* → API:80"
+          }
+        ],
+        "links": []
+      }
+    },
+    {
+      "type": "explanation",
+      "duration": 16,
+      "headline": "Know the supported target types",
+      "narration": "Instance targets are EC2 instance IDs. IP targets are network addresses, useful for ECS tasks or stable private endpoints. Lambda targets invoke a function rather than use an IP and port.",
+      "filename": "",
+      "language": "",
+      "code": "",
+      "chapter": "Target groups",
+      "notes": "",
+      "footer": "",
+      "concept": {
+        "kind": "compare",
+        "nodes": [
+          {
+            "label": "Instance",
+            "detail": "EC2 ID"
+          },
+          {
+            "label": "IP",
+            "detail": "Address and port"
+          },
+          {
+            "label": "Lambda",
+            "detail": "Function invocation"
+          }
+        ],
+        "links": []
+      }
+    },
+    {
+      "type": "explanation",
+      "duration": 15,
+      "headline": "Registration is not the target group itself",
+      "narration": "The group defines routing and health settings. Attachments identify actual backends. For ECS awsvpc services, ECS registers and deregisters task IPs as tasks change.",
+      "filename": "",
+      "language": "",
+      "code": "",
+      "chapter": "Target registration",
+      "notes": "",
+      "footer": "",
+      "concept": {
+        "kind": "compare",
+        "nodes": [
+          {
+            "label": "Stable targets",
+            "detail": "Terraform IP attachments"
+          },
+          {
+            "label": "ECS service",
+            "detail": "ECS manages task IPs"
+          }
+        ],
+        "links": []
+      }
+    },
+    {
+      "type": "explanation",
+      "duration": 16,
+      "headline": "Target group health is independent of client requests",
+      "narration": "ALB nodes probe each registered target according to its group's health-check path, protocol, interval and thresholds. A 200 matcher accepts that code; consecutive passes or failures change target health.",
+      "filename": "",
+      "language": "",
+      "code": "",
+      "chapter": "Health checks",
+      "notes": "",
+      "footer": "",
+      "concept": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "label": "ALB probe",
+            "detail": "GET /health"
+          },
+          {
+            "label": "Target",
+            "detail": "Response code"
+          },
+          {
+            "label": "Health state",
+            "detail": "Pass or fail thresholds"
+          }
+        ],
+        "links": [
+          "check",
+          "assess"
+        ]
+      }
+    },
+    {
+      "type": "explanation",
+      "duration": 14,
+      "headline": "Healthy targets and fail-open behavior",
+      "narration": "Usually the ALB routes to healthy targets. If every registered target is unhealthy, it can fail open. Monitor health and test actual application routes, not just the probe.",
+      "filename": "",
+      "language": "",
+      "code": "",
+      "chapter": "Health checks",
+      "notes": "",
+      "footer": "",
+      "concept": {
+        "kind": "compare",
+        "nodes": [
+          {
+            "label": "Healthy",
+            "detail": "Configured probe passes"
+          },
+          {
+            "label": "Unhealthy",
+            "detail": "Inspect state and reason"
+          }
+        ],
+        "links": []
+      }
+    },
+    {
+      "type": "explanation",
+      "duration": 14,
+      "headline": "Routing and session behavior",
+      "narration": "Cross-zone balancing controls distribution across AZs. Algorithms such as round robin or least outstanding requests choose backends; stickiness can bind a session to one target.",
+      "filename": "",
+      "language": "",
+      "code": "",
+      "chapter": "Attributes",
+      "notes": "",
+      "footer": "",
+      "concept": {
+        "kind": "compare",
+        "nodes": [
+          {
+            "label": "Cross-zone",
+            "detail": "Targets across enabled AZs"
+          },
+          {
+            "label": "Algorithm",
+            "detail": "Round robin, least outstanding"
+          },
+          {
+            "label": "Stickiness",
+            "detail": "Session affinity"
+          }
+        ],
+        "links": []
+      }
+    },
+    {
+      "type": "explanation",
+      "duration": 16,
+      "headline": "Connection lifecycle and observability",
+      "narration": "Deregistration delay allows in-flight requests to drain. Idle timeout limits idle connections. Access logs can go to S3; CloudWatch metrics help monitor latency, errors and health.",
+      "filename": "",
+      "language": "",
+      "code": "",
+      "chapter": "Attributes",
+      "notes": "",
+      "footer": "",
+      "concept": {
+        "kind": "compare",
+        "nodes": [
+          {
+            "label": "Drain",
+            "detail": "Complete in-flight requests"
+          },
+          {
+            "label": "Idle timeout",
+            "detail": "Inactive connections"
+          },
+          {
+            "label": "Access logs",
+            "detail": "Request-level visibility"
+          }
+        ],
+        "links": []
+      }
+    },
+    {
+      "type": "explanation",
+      "duration": 14,
+      "headline": "Build the approved dev architecture",
+      "narration": "Use an existing VPC, three subnets, target security group and an existing certificate. Allocate separate stable web and API targets. Run only credential-free mock plans here.",
+      "filename": "",
+      "language": "",
+      "code": "",
+      "chapter": "Lab scope",
+      "notes": "",
+      "footer": "",
+      "concept": {
+        "kind": "compare",
+        "nodes": [
+          {
+            "label": "Existing foundations",
+            "detail": "VPC, subnets, certificate"
+          },
+          {
+            "label": "This configuration",
+            "detail": "ALB, groups, listener, rule"
+          }
+        ],
+        "links": []
+      }
+    },
+    {
+      "type": "code",
+      "duration": 15,
+      "headline": "Pin the Terraform and AWS provider versions",
+      "narration": "",
+      "filename": "versions.tf",
+      "language": "hcl",
+      "code": "terraform {\n  required_version = \"= 1.17.3\"\n  required_providers {\n    aws = {\n      source  = \"hashicorp/aws\"\n      version = \"6.75.0\"\n    }\n  }\n}\nprovider \"aws\" { region = \"us-west-2\" }",
+      "chapter": "Terraform setup",
+      "notes": "Use the isolated pins. The provider Region is us-west-2.",
+      "footer": ""
+    },
+    {
+      "type": "code",
+      "duration": 13,
+      "headline": "Provide network and security inputs",
+      "narration": "",
+      "filename": "variables.tf",
+      "language": "hcl",
+      "code": "variable \"vpc_id\" { type = string }\nvariable \"subnet_ids\" { type = list(string) }\nvariable \"client_cidr\" { type = string }\nvariable \"target_sg_id\" { type = string }",
+      "chapter": "Terraform setup",
+      "notes": "Inputs identify the existing private network and security group.",
+      "footer": ""
+    },
+    {
+      "type": "code",
+      "duration": 13,
+      "headline": "Provide separate backend maps",
+      "narration": "",
+      "filename": "variables.tf",
+      "language": "hcl",
+      "code": "variable \"certificate_arn\" { type = string }\nvariable \"web_targets\" { type = map(string) }\nvariable \"api_targets\" { type = map(string) }",
+      "chapter": "Terraform setup",
+      "notes": "Existing certificate; distinct stable web and API IPs.",
+      "footer": ""
+    },
+    {
+      "type": "code",
+      "duration": 13,
+      "headline": "Create the ALB security group",
+      "narration": "",
+      "filename": "security.tf",
+      "language": "hcl",
+      "code": "resource \"aws_security_group\" \"alb\" {\n  name   = \"dme-dev-alb\"\n  vpc_id = var.vpc_id\n  tags   = { Environment = \"dev\" }\n}",
+      "chapter": "Security groups",
+      "notes": "Dedicated security group for the ALB.",
+      "footer": ""
+    },
+    {
+      "type": "code",
+      "duration": 15,
+      "headline": "Permit HTTPS from approved clients",
+      "narration": "",
+      "filename": "security.tf",
+      "language": "hcl",
+      "code": "resource \"aws_vpc_security_group_ingress_rule\" \"client_https\" {\n  security_group_id = aws_security_group.alb.id\n  cidr_ipv4         = var.client_cidr\n  ip_protocol       = \"tcp\"\n  from_port         = 443\n  to_port           = 443\n}",
+      "chapter": "Security groups",
+      "notes": "TCP 443 only from approved private client CIDR.",
+      "footer": ""
+    },
+    {
+      "type": "code",
+      "duration": 15,
+      "headline": "Allow outbound HTTP to targets",
+      "narration": "",
+      "filename": "security.tf",
+      "language": "hcl",
+      "code": "resource \"aws_vpc_security_group_egress_rule\" \"target\" {\n  security_group_id            = aws_security_group.alb.id\n  referenced_security_group_id = var.target_sg_id\n  ip_protocol                  = \"tcp\"\n  from_port                    = 80\n  to_port                      = 80\n}",
+      "chapter": "Security groups",
+      "notes": "Scope the outbound rule to the existing target SG.",
+      "footer": ""
+    },
+    {
+      "type": "code",
+      "duration": 15,
+      "headline": "Permit backend requests and health checks",
+      "narration": "",
+      "filename": "security.tf",
+      "language": "hcl",
+      "code": "resource \"aws_vpc_security_group_ingress_rule\" \"target\" {\n  security_group_id            = var.target_sg_id\n  referenced_security_group_id = aws_security_group.alb.id\n  ip_protocol                  = \"tcp\"\n  from_port                    = 80\n  to_port                      = 80\n}",
+      "chapter": "Security groups",
+      "notes": "The target accepts HTTP 80 from the ALB security group.",
+      "footer": ""
+    },
+    {
+      "type": "code",
+      "duration": 18,
+      "headline": "Declare the internal three-AZ ALB",
+      "narration": "",
+      "filename": "alb.tf",
+      "language": "hcl",
+      "code": "resource \"aws_lb\" \"web\" {\n  name               = \"dme-dev-web\"\n  internal           = true\n  load_balancer_type = \"application\"\n  security_groups    = [aws_security_group.alb.id]\n  subnets            = var.subnet_ids\n  tags               = { Environment = \"dev\" }\n}",
+      "chapter": "Load balancer",
+      "notes": "Existing subnets and dedicated security group; internal scheme.",
+      "footer": ""
+    },
+    {
+      "type": "code",
+      "duration": 20,
+      "headline": "Create the web target group",
+      "narration": "",
+      "filename": "target-groups.tf",
+      "language": "hcl",
+      "code": "resource \"aws_lb_target_group\" \"web\" {\n  name        = \"dme-dev-web\"\n  port        = 80\n  protocol    = \"HTTP\"\n  vpc_id      = var.vpc_id\n  target_type = \"ip\"\n  health_check {\n    path    = \"/health\"\n    matcher = \"200\"\n  }\n}",
+      "chapter": "Target groups",
+      "notes": "HTTP:80, IP targets and /health matcher. Complete declaration.",
+      "footer": ""
+    },
+    {
+      "type": "code",
+      "duration": 19,
+      "headline": "Create the separate API target group",
+      "narration": "",
+      "filename": "target-groups.tf",
+      "language": "hcl",
+      "code": "resource \"aws_lb_target_group\" \"api\" {\n  name        = \"dme-dev-api\"\n  port        = 80\n  protocol    = \"HTTP\"\n  vpc_id      = var.vpc_id\n  target_type = \"ip\"\n  health_check {\n    path    = \"/health\"\n    matcher = \"200\"\n  }\n}",
+      "chapter": "Target groups",
+      "notes": "Independent health and routing configuration. Not a second ALB.",
+      "footer": ""
+    },
+    {
+      "type": "code",
+      "duration": 16,
+      "headline": "Register stable web backend IPs",
+      "narration": "",
+      "filename": "attachments.tf",
+      "language": "hcl",
+      "code": "resource \"aws_lb_target_group_attachment\" \"web\" {\n  for_each         = var.web_targets\n  target_group_arn = aws_lb_target_group.web.arn\n  target_id        = each.value\n  port             = 80\n}",
+      "chapter": "Target registration",
+      "notes": "Use for_each with stable map keys for three web targets.",
+      "footer": ""
+    },
+    {
+      "type": "code",
+      "duration": 16,
+      "headline": "Register stable API backend IPs",
+      "narration": "",
+      "filename": "attachments.tf",
+      "language": "hcl",
+      "code": "resource \"aws_lb_target_group_attachment\" \"api\" {\n  for_each         = var.api_targets\n  target_group_arn = aws_lb_target_group.api.arn\n  target_id        = each.value\n  port             = 80\n}",
+      "chapter": "Target registration",
+      "notes": "A separate mapping attaches API endpoints to the API group.",
+      "footer": ""
+    },
+    {
+      "type": "code",
+      "duration": 20,
+      "headline": "Default HTTPS traffic goes to the web group",
+      "narration": "",
+      "filename": "listener.tf",
+      "language": "hcl",
+      "code": "resource \"aws_lb_listener\" \"https\" {\n  load_balancer_arn = aws_lb.web.arn\n  port              = 443\n  protocol          = \"HTTPS\"\n  ssl_policy        = \"ELBSecurityPolicy-TLS13-1-2-2021-06\"\n  certificate_arn   = var.certificate_arn\n  default_action {\n    type             = \"forward\"\n    target_group_arn = aws_lb_target_group.web.arn\n  }\n}",
+      "chapter": "Listeners",
+      "notes": "TLS policy, certificate and default forward action.",
+      "footer": ""
+    },
+    {
+      "type": "code",
+      "duration": 20,
+      "headline": "Send /api/* to the API group",
+      "narration": "",
+      "filename": "listener.tf",
+      "language": "hcl",
+      "code": "resource \"aws_lb_listener_rule\" \"api\" {\n  listener_arn = aws_lb_listener.https.arn\n  priority     = 10\n  action {\n    type             = \"forward\"\n    target_group_arn = aws_lb_target_group.api.arn\n  }\n  condition {\n    path_pattern { values = [\"/api/*\"] }\n  }\n}",
+      "chapter": "Listener rules",
+      "notes": "Priority 10; path prefix is preserved. Unmatched traffic goes to web.",
+      "footer": ""
+    },
+    {
+      "type": "code",
+      "duration": 15,
+      "headline": "Expose the ALB and both target-group ARNs",
+      "narration": "",
+      "filename": "outputs.tf",
+      "language": "hcl",
+      "code": "output \"alb_dns_name\" {\n  value = aws_lb.web.dns_name\n}\noutput \"web_target_group_arn\" {\n  value = aws_lb_target_group.web.arn\n}\noutput \"api_target_group_arn\" {\n  value = aws_lb_target_group.api.arn\n}",
+      "chapter": "Outputs",
+      "notes": "Use each group's ARN for target-health inspection.",
+      "footer": ""
+    },
+    {
+      "type": "code",
+      "duration": 14,
+      "headline": "Validate all three mock contracts",
+      "narration": "",
+      "filename": "Terminal",
+      "language": "bash",
+      "code": "terraform init -backend=false\nterraform validate\nterraform test",
+      "chapter": "Offline verification",
+      "notes": "Network, routing and target-group assertions. No AWS credentials.",
+      "footer": ""
+    },
+    {
+      "type": "code",
+      "duration": 11,
+      "headline": "Expected mock plan result",
+      "narration": "",
+      "filename": "Expected output",
+      "language": "text",
+      "code": "Success! 3 passed, 0 failed.",
+      "chapter": "Offline verification",
+      "notes": "Expected until the tests run; not live routing or TLS.",
+      "footer": ""
+    },
+    {
+      "type": "explanation",
+      "duration": 16,
+      "headline": "Check both groups and trace both request paths",
+      "narration": "For an authorized deployment, check each group's target health. From a trusted private client, verify the real hostname with / and /api/health. Do not bypass TLS validation.",
+      "filename": "",
+      "language": "",
+      "code": "",
+      "chapter": "Live verification",
+      "notes": "Read-only commands in lab-notes.txt.",
+      "footer": "",
+      "concept": {
+        "kind": "compare",
+        "nodes": [
+          {
+            "label": "/",
+            "detail": "Default → web group"
+          },
+          {
+            "label": "/api/health",
+            "detail": "Rule → API group"
+          }
+        ],
+        "links": []
+      }
+    },
+    {
+      "type": "explanation",
+      "duration": 14,
+      "headline": "Review costs and preserve shared foundations",
+      "narration": "Live usage incurs ALB hourly and LCU charges, workload, DNS and possible logging/network costs. Clean up only resources owned by this lab. Mock testing creates none.",
+      "filename": "",
+      "language": "",
+      "code": "",
+      "chapter": "Cost and cleanup",
+      "notes": "",
+      "footer": "",
+      "concept": {
+        "kind": "compare",
+        "nodes": [
+          {
+            "label": "Mock lab",
+            "detail": "No AWS resources"
+          },
+          {
+            "label": "Live stack",
+            "detail": "Review charges and cleanup"
+          }
+        ],
+        "links": []
+      }
+    },
+    {
+      "type": "explanation",
+      "duration": 14,
+      "headline": "Every part of the ALB has a distinct job",
+      "narration": "Network and SGs establish reachability, listeners accept connections, rules select target groups, attachments register backends and health checks evaluate readiness.",
+      "filename": "",
+      "language": "",
+      "code": "",
+      "chapter": "Recap",
+      "notes": "",
+      "footer": "",
+      "concept": {
+        "kind": "stack",
+        "nodes": [
+          {
+            "label": "Listener and rules",
+            "detail": "Accept and select route"
+          },
+          {
+            "label": "Target group",
+            "detail": "Backend settings and health"
+          },
+          {
+            "label": "Targets",
+            "detail": "Registered application endpoints"
+          }
+        ],
+        "links": [
+          "select",
+          "forward"
+        ]
+      }
+    },
+    {
+      "duration": 10,
+      "type": "outro"
+    }
+  ]
+}

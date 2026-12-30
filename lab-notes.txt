@@ -1,0 +1,48 @@
+An internal dev ALB across three existing Availability Zones, HTTPS front end,
+web and API IP target groups, and a rule routing /api/* to API.
+Terraform 1.17.3, AWS provider 6.75.0. Use an isolated directory, no credentials.
+terraform init -backend=false; terraform validate; terraform test.
+Three expected mock plan passes check the configuration only. They do not
+prove live routing, TLS negotiation, target health, or availability.
+For a separately authorized dev deploy, supply a VPC, suitable subnets in
+three different AZs, approved private client CIDR, shared target SG, an ACM
+certificate ARN for your real hostname in us-west-2, and stable private IPs for
+three web and three API targets. All examples in tests are fixtures. Workloads
+must respond with HTTP 200 on /health; web must respond to / and API must respond
+to /api/health. Path routing does not strip the /api prefix. The ALB security
+group allows 443 from the approved client range and 80 to the shared target SG.
+Targets allow 80 from the ALB SG. The internal ALB requires reachable private
+clients, correct private DNS for the certificate hostname, and matching cert.
+This lab does not create the DNS alias or certificate; EP14 and EP15 cover
+those prerequisites. The front end terminates TLS and uses HTTP on the backend;
+for requirements demanding encryption to targets, configure HTTPS separately.
+Use stable IPs only for this lab. For ECS awsvpc tasks, define target group ARN
+in ECS service configuration; ECS registers and deregisters task IPs.
+For authorized live verification, inspect both target groups independently:
+  aws elbv2 describe-target-health --target-group-arn "$(terraform output -raw web_target_group_arn)"
+  aws elbv2 describe-target-health --target-group-arn "$(terraform output -raw api_target_group_arn)"
+From an authorized private client with working DNS and certificate trust:
+  curl -f https://YOUR_REAL_DEV_HOST/
+  curl -f https://YOUR_REAL_DEV_HOST/api/health
+Never skip TLS verification. A passing health probe is not proof that every
+application route works. If all targets are unhealthy, ALB can fail open.
+Access logs to S3, connection idle timeout, cross-zone behavior, stickiness
+and deregistration delay are separate operational settings. Defaults are not
+all equal; choose settings based on application behavior. Monitor target
+health, latency, 4xx and 5xx metrics in CloudWatch.
+ALB hourly/LCU, workload, DNS, possible logging and network costs apply to
+live deployments. The mock test creates no AWS resources. Remove the isolated
+local directory after testing. For separately approved cleanup, inspect the
+Terraform destroy plan and remove only resources owned by this example;
+preserve the existing VPC, subnets, certificate, DNS, workloads and target SG.
+References:
+https://docs.aws.amazon.com/elasticloadbalancing/latest/application/application-load-balancers.html
+https://docs.aws.amazon.com/elasticloadbalancing/latest/application/load-balancer-target-groups.html
+https://docs.aws.amazon.com/elasticloadbalancing/latest/application/target-group-health-checks.html
+https://registry.terraform.io/providers/hashicorp/aws/6.0.0/docs/resources/lb
+https://registry.terraform.io/providers/hashicorp/aws/6.0.0/docs/resources/lb_target_group
+https://developer.hashicorp.com/terraform/language/tests/mocking
+https://docs.aws.amazon.com/elasticloadbalancing/latest/application/listener-rules.html
+https://docs.aws.amazon.com/elasticloadbalancing/latest/application/rule-condition-types.html
+https://docs.aws.amazon.com/elasticloadbalancing/latest/application/edit-target-group-attributes.html
+https://docs.aws.amazon.com/elasticloadbalancing/latest/application/create-https-listener.html
